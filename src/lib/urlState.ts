@@ -1,4 +1,9 @@
-import type { CalculatorInputs, Frequency, LumpSum } from "../types";
+import type {
+  CalculatorInputs,
+  CalculatorState,
+  Frequency,
+  LumpSum,
+} from "../types";
 
 export const DEFAULT_INPUTS: CalculatorInputs = {
   startingBalance: 10_000,
@@ -10,6 +15,7 @@ export const DEFAULT_INPUTS: CalculatorInputs = {
 };
 
 const FREQUENCIES: ReadonlyArray<Frequency> = ["annual", "monthly", "daily"];
+const COMPARISON_PREFIX = "cmp_";
 
 function clampNumber(value: number, min: number, max: number): number {
   if (Number.isNaN(value) || !Number.isFinite(value)) return min;
@@ -39,32 +45,35 @@ function serializeLumpSums(lumpSums: LumpSum[]): string {
     .join(",");
 }
 
-export function decodeInputs(params: URLSearchParams): CalculatorInputs {
+export function decodeInputs(
+  params: URLSearchParams,
+  prefix: string = ""
+): CalculatorInputs {
   const startingBalance = clampNumber(
-    Number(params.get("b") ?? DEFAULT_INPUTS.startingBalance),
+    Number(params.get(`${prefix}b`) ?? DEFAULT_INPUTS.startingBalance),
     0,
     1_000_000_000
   );
   const years = Math.round(
-    clampNumber(Number(params.get("y") ?? DEFAULT_INPUTS.years), 1, 60)
+    clampNumber(Number(params.get(`${prefix}y`) ?? DEFAULT_INPUTS.years), 1, 60)
   );
   const annualRatePct = clampNumber(
-    Number(params.get("r") ?? DEFAULT_INPUTS.annualRatePct),
+    Number(params.get(`${prefix}r`) ?? DEFAULT_INPUTS.annualRatePct),
     -20,
     30
   );
-  const freqRaw = params.get("f") ?? DEFAULT_INPUTS.frequency;
+  const freqRaw = params.get(`${prefix}f`) ?? DEFAULT_INPUTS.frequency;
   const frequency: Frequency = (FREQUENCIES as ReadonlyArray<string>).includes(
     freqRaw
   )
     ? (freqRaw as Frequency)
     : DEFAULT_INPUTS.frequency;
   const recurringPerPeriod = clampNumber(
-    Number(params.get("c") ?? DEFAULT_INPUTS.recurringPerPeriod),
+    Number(params.get(`${prefix}c`) ?? DEFAULT_INPUTS.recurringPerPeriod),
     -1_000_000,
     1_000_000
   );
-  const lumpSums = parseLumpSums(params.get("l"));
+  const lumpSums = parseLumpSums(params.get(`${prefix}l`));
 
   return {
     startingBalance,
@@ -76,17 +85,51 @@ export function decodeInputs(params: URLSearchParams): CalculatorInputs {
   };
 }
 
-export function encodeInputs(inputs: CalculatorInputs): URLSearchParams {
+export function encodeInputs(
+  inputs: CalculatorInputs,
+  prefix: string = ""
+): URLSearchParams {
   const params = new URLSearchParams();
-  params.set("b", String(inputs.startingBalance));
-  params.set("y", String(inputs.years));
-  params.set("r", String(inputs.annualRatePct));
-  params.set("f", inputs.frequency);
+  params.set(`${prefix}b`, String(inputs.startingBalance));
+  params.set(`${prefix}y`, String(inputs.years));
+  params.set(`${prefix}r`, String(inputs.annualRatePct));
+  params.set(`${prefix}f`, inputs.frequency);
   if (inputs.recurringPerPeriod !== 0) {
-    params.set("c", String(inputs.recurringPerPeriod));
+    params.set(`${prefix}c`, String(inputs.recurringPerPeriod));
   }
   if (inputs.lumpSums.length > 0) {
-    params.set("l", serializeLumpSums(inputs.lumpSums));
+    params.set(`${prefix}l`, serializeLumpSums(inputs.lumpSums));
   }
+  return params;
+}
+
+export function decodeCalculatorState(params: URLSearchParams): CalculatorState {
+  const inputs = decodeInputs(params);
+  const compareEnabled = params.get("compare") === "1";
+
+  return {
+    inputs,
+    compareEnabled,
+    comparisonInputs: compareEnabled
+      ? decodeInputs(params, COMPARISON_PREFIX)
+      : { ...inputs, lumpSums: inputs.lumpSums.map((ls) => ({ ...ls })) },
+  };
+}
+
+export function encodeCalculatorState(
+  inputs: CalculatorInputs,
+  compareEnabled: boolean,
+  comparisonInputs: CalculatorInputs
+): URLSearchParams {
+  const params = encodeInputs(inputs);
+
+  if (!compareEnabled) return params;
+
+  params.set("compare", "1");
+  const comparisonParams = encodeInputs(comparisonInputs, COMPARISON_PREFIX);
+  comparisonParams.forEach((value, key) => {
+    params.set(key, value);
+  });
+
   return params;
 }

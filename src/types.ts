@@ -18,6 +18,12 @@ export interface CalculatorInputs {
   lumpSums: LumpSum[];
 }
 
+export interface CalculatorState {
+  inputs: CalculatorInputs;
+  compareEnabled: boolean;
+  comparisonInputs: CalculatorInputs;
+}
+
 export interface YearPoint {
   year: number;
   startingBalance: number;
