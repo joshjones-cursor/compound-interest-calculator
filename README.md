@@ -13,6 +13,7 @@ See [prd.md](./prd.md) for the full product spec.
   frequency (annual, monthly, daily).
 - Optional recurring contribution per compounding period.
 - Ad-hoc **lump-sum contributions or withdrawals** at any chosen year.
+- Optional compare mode for entering a second scenario and seeing deltas.
 - Live area chart of balance over time with markers at lump-sum years.
 - Year-by-year breakdown table (year, contributions, interest, balance).
 - Stubbed preset scenarios (HYSA 4%, Index fund 7%, etc.).

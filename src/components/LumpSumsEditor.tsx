@@ -6,6 +6,9 @@ interface Props {
   addLumpSum: () => void;
   updateLumpSum: (id: string, patch: Partial<LumpSum>) => void;
   removeLumpSum: (id: string) => void;
+  title?: string;
+  description?: string;
+  idPrefix?: string;
 }
 
 export function LumpSumsEditor({
@@ -14,16 +17,16 @@ export function LumpSumsEditor({
   addLumpSum,
   updateLumpSum,
   removeLumpSum,
+  title = "Lump sums",
+  description = "One-off contributions or withdrawals. Use a negative amount to model a withdrawal.",
+  idPrefix = "lump-sums",
 }: Props) {
   return (
     <section className="card flex flex-col gap-4">
       <header className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold">Lump sums</h2>
-          <p className="text-xs text-ink-500">
-            One-off contributions or withdrawals. Use a negative amount to model
-            a withdrawal.
-          </p>
+          <h2 className="text-lg font-semibold">{title}</h2>
+          <p className="text-xs text-ink-500">{description}</p>
         </div>
         <button className="btn-primary" type="button" onClick={addLumpSum}>
           + Add
@@ -42,12 +45,12 @@ export function LumpSumsEditor({
               <div className="field">
                 <label
                   className="field-label"
-                  htmlFor={`year-${ls.id}`}
+                  htmlFor={`${idPrefix}-year-${ls.id}`}
                 >
                   Year
                 </label>
                 <input
-                  id={`year-${ls.id}`}
+                  id={`${idPrefix}-year-${ls.id}`}
                   className="input"
                   type="number"
                   min={1}
@@ -67,12 +70,12 @@ export function LumpSumsEditor({
               <div className="field">
                 <label
                   className="field-label"
-                  htmlFor={`amount-${ls.id}`}
+                  htmlFor={`${idPrefix}-amount-${ls.id}`}
                 >
                   Amount
                 </label>
                 <input
-                  id={`amount-${ls.id}`}
+                  id={`${idPrefix}-amount-${ls.id}`}
                   className="input"
                   type="number"
                   step={100}

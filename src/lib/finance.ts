@@ -105,3 +105,18 @@ export function formatCurrency(
     maximumFractionDigits,
   }).format(value);
 }
+
+export function formatSignedCurrency(
+  value: number,
+  currency: string = "USD",
+  maximumFractionDigits = 0
+): string {
+  if (value === 0) return formatCurrency(0, currency, maximumFractionDigits);
+
+  const sign = value > 0 ? "+" : "-";
+  return `${sign}${formatCurrency(
+    Math.abs(value),
+    currency,
+    maximumFractionDigits
+  )}`;
+}

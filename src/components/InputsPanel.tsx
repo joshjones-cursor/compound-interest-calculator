@@ -9,6 +9,10 @@ interface Props {
   ) => void;
   applyPreset: (preset: CalculatorInputs) => void;
   reset: () => void;
+  title?: string;
+  description?: string;
+  idPrefix?: string;
+  resetLabel?: string;
 }
 
 const FREQUENCY_OPTIONS: { value: Frequency; label: string }[] = [
@@ -17,22 +21,38 @@ const FREQUENCY_OPTIONS: { value: Frequency; label: string }[] = [
   { value: "daily", label: "Daily" },
 ];
 
-export function InputsPanel({ inputs, setField, applyPreset, reset }: Props) {
+export function InputsPanel({
+  inputs,
+  setField,
+  applyPreset,
+  reset,
+  title = "Inputs",
+  description,
+  idPrefix = "inputs",
+  resetLabel = "Reset",
+}: Props) {
+  const fieldId = (id: string) => `${idPrefix}-${id}`;
+
   return (
     <section className="card flex flex-col gap-5">
       <header className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Inputs</h2>
+        <div>
+          <h2 className="text-lg font-semibold">{title}</h2>
+          {description ? (
+            <p className="text-xs text-ink-500">{description}</p>
+          ) : null}
+        </div>
         <button className="btn-ghost" type="button" onClick={reset}>
-          Reset
+          {resetLabel}
         </button>
       </header>
 
       <div className="field">
-        <label className="field-label" htmlFor="preset">
+        <label className="field-label" htmlFor={fieldId("preset")}>
           Preset scenario
         </label>
         <select
-          id="preset"
+          id={fieldId("preset")}
           className="input"
           value=""
           onChange={(e) => {
@@ -53,11 +73,11 @@ export function InputsPanel({ inputs, setField, applyPreset, reset }: Props) {
 
       <div className="grid grid-cols-2 gap-4">
         <div className="field">
-          <label className="field-label" htmlFor="startingBalance">
+          <label className="field-label" htmlFor={fieldId("startingBalance")}>
             Starting balance
           </label>
           <input
-            id="startingBalance"
+            id={fieldId("startingBalance")}
             className="input"
             type="number"
             min={0}
@@ -67,11 +87,11 @@ export function InputsPanel({ inputs, setField, applyPreset, reset }: Props) {
           />
         </div>
         <div className="field">
-          <label className="field-label" htmlFor="years">
+          <label className="field-label" htmlFor={fieldId("years")}>
             Years
           </label>
           <input
-            id="years"
+            id={fieldId("years")}
             className="input"
             type="number"
             min={1}
@@ -87,11 +107,11 @@ export function InputsPanel({ inputs, setField, applyPreset, reset }: Props) {
           />
         </div>
         <div className="field">
-          <label className="field-label" htmlFor="rate">
+          <label className="field-label" htmlFor={fieldId("rate")}>
             Annual rate (%)
           </label>
           <input
-            id="rate"
+            id={fieldId("rate")}
             className="input"
             type="number"
             min={-20}
@@ -102,11 +122,11 @@ export function InputsPanel({ inputs, setField, applyPreset, reset }: Props) {
           />
         </div>
         <div className="field">
-          <label className="field-label" htmlFor="frequency">
+          <label className="field-label" htmlFor={fieldId("frequency")}>
             Compounding
           </label>
           <select
-            id="frequency"
+            id={fieldId("frequency")}
             className="input"
             value={inputs.frequency}
             onChange={(e) => setField("frequency", e.target.value as Frequency)}
@@ -119,11 +139,11 @@ export function InputsPanel({ inputs, setField, applyPreset, reset }: Props) {
           </select>
         </div>
         <div className="field col-span-2">
-          <label className="field-label" htmlFor="recurring">
+          <label className="field-label" htmlFor={fieldId("recurring")}>
             Recurring contribution per period
           </label>
           <input
-            id="recurring"
+            id={fieldId("recurring")}
             className="input"
             type="number"
             step={50}
